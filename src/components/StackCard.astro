@@ -1,0 +1,31 @@
+---
+type Props = {
+  text: string
+  /** Symbol id in /stack.svg; tools without one get a monogram badge. */
+  icon?: string
+  href: string
+}
+
+const { text, icon, href } = Astro.props
+const monogram = text.replace(/[^A-Za-z0-9]/g, "").slice(0, 2)
+---
+
+<a href={href} target="_blank" rel="noopener" class="w-fit px-3 py-2 group rounded border flex gap-2 items-center border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 hover:dark:bg-neutral-800 blend">
+  {
+    icon ? (
+      <svg height={20} width={20} aria-hidden="true">
+        <use href={`/stack.svg#${icon}`} />
+      </svg>
+    ) : (
+      <span
+        aria-hidden="true"
+        class="size-5 shrink-0 rounded-sm bg-black/10 dark:bg-white/15 flex items-center justify-center text-[9px] font-bold uppercase tracking-tight text-black/70 dark:text-white/80"
+      >
+        {monogram}
+      </span>
+    )
+  }
+  <span class="text-sm text-neutral-500 dark:text-neutral-400 group-hover:text-black group-hover:dark:text-white blend">
+    {text}
+  </span>
+</a>

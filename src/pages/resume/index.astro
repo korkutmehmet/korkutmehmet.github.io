@@ -1,0 +1,201 @@
+---
+import { getCollection, render } from "astro:content"
+import PageLayout from "@layouts/PageLayout.astro"
+import TopLayout from "@layouts/TopLayout.astro"
+import BottomLayout from "@layouts/BottomLayout.astro"
+import { WORK, SOCIALS } from "@consts"
+
+const collection = await getCollection("work")
+
+collection.sort((a, b) => new Date(b.data.dateStart).getTime() - new Date(a.data.dateStart).getTime())
+
+const work = await Promise.all(
+  collection.map(async (item) => {
+    const { Content } = await render(item)
+    return { ...item, Content }
+  })
+)
+
+function formatWorkDate(input: Date | string) {
+  if (typeof input === "string") return input
+
+  const month = input.toLocaleDateString("en-US", {
+    month: "short",
+  })
+
+  const year = new Date(input).getFullYear()
+  return `${month} ${year}`
+}
+
+// Everything below mirrors the latest CV (Mehmet_Korkut_CV_Data_Analyst_WG.pdf).
+const summary =
+  "Data analyst with 4+ years across marketing, user behavior and survey data: wrangling, exploratory analysis, statistical testing, predictive modeling, dashboards and reporting in Python, R and MongoDB. At Redwalking (Nexxie Group), ran BI alone for a year and built pipelines, fraud and quality rules and LTV forecasts, presenting results and methodology to C-level managers."
+
+const projects = [
+  {
+    title: "SQL practice: game analytics",
+    stack: "BigQuery, SQL",
+    when: "Ongoing",
+    text: "A BigQuery practice project on Google's public Flood-It! game data: active users, retention and a level funnel.",
+    href: "/projects/floodit-sql-analytics",
+  },
+  {
+    title: "Spotify to YouTube Music migrator",
+    stack: "Python, Spotify and YouTube Music APIs, Claude Code",
+    when: "Aug 2026",
+    text: "A tool that moved my playlists from Spotify to YouTube Music, matching 4,370 of 4,387 tracks.",
+    href: "/projects/spotify-to-metrolist",
+  },
+]
+
+const education = [
+  {
+    degree: "MSc in Economics, Data Science specialization",
+    school: "Tilburg University, Netherlands",
+    years: "2019 – 2021",
+  },
+  {
+    degree: "BSc in Economics",
+    school: "Middle East Technical University Northern Cyprus Campus, Cyprus",
+    years: "2014 – 2019",
+  },
+]
+
+const certificates = [
+  "Data Science Professional Certificate (IBM)",
+  "SQL with Applications (Coursera)",
+  "Power BI Data Analyst training (EdiTC)",
+  "Data Visualization Masterclass (AddTwo)",
+]
+
+const skills = [
+  { label: "Languages & data", items: ["Python", "R", "SQL (early intermediate)", "MongoDB (aggregation pipelines)"] },
+  { label: "BI & reporting", items: ["Power BI (DAX, data modeling)", "Tableau", "Looker Studio", "Excel", "Google Analytics"] },
+  { label: "Tooling", items: ["Git (basic)", "VS Code", "LLM tooling: Claude"] },
+]
+
+const methods = [
+  "Hypothesis testing (t tests, ANOVA)",
+  "Regression",
+  "Factor analysis",
+  "SEM",
+  "Randomized trials",
+  "Difference in differences",
+  "ROC analysis",
+  "Cohort and retention analysis",
+  "LTV forecasting",
+  "Scenario analysis",
+]
+
+const languages = ["Turkish (native)", "English (full working proficiency)"]
+
+const sectionTitle = "text-sm uppercase tracking-wide font-semibold text-black dark:text-white"
+const pill = "px-2 py-1 rounded text-sm border border-black/15 dark:border-white/20"
+---
+
+<PageLayout title={WORK.TITLE} description={WORK.DESCRIPTION}>
+  <TopLayout>
+    <div class="animate page-heading">
+      {WORK.TITLE}
+    </div>
+    <p class="animate mt-2">{summary}</p>
+    <div class="animate mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {SOCIALS.map((s) => (
+        <a href={s.HREF} target="_blank" rel="noopener" class="underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white underline-offset-2 hover:text-black hover:dark:text-white blend">
+          {s.TEXT}
+        </a>
+      ))}
+      <span>Nicosia, Cyprus</span>
+    </div>
+  </TopLayout>
+  <BottomLayout>
+    <section class="animate">
+      <h2 class={sectionTitle}>Work experience</h2>
+      <ul class="mt-6">
+        {
+          work.map((entry) => (
+            <li class="animate border-b border-black/10 dark:border-white/25 mt-4 py-8 first-of-type:mt-0 first-of-type:pt-0 last-of-type:border-none">
+              <div class="text-sm uppercase mb-4">
+                {formatWorkDate(entry.data.dateStart)} - {formatWorkDate(entry.data.dateEnd)}
+              </div>
+              <div class="text-black dark:text-white font-semibold">
+                {entry.data.role}
+              </div>
+              <div class="text-sm font-semibold">
+                {entry.data.company}
+              </div>
+              {entry.body?.trim() && (
+                <article class="prose dark:prose-invert mt-4 pb-0">
+                  <entry.Content />
+                </article>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="animate mt-16">
+      <h2 class={sectionTitle}>Projects</h2>
+      <ul class="mt-6 space-y-4">
+        {projects.map((p) => (
+          <li>
+            <a href={p.href} class="block p-4 rounded-lg border border-black/15 dark:border-white/20 hover:bg-black/5 hover:dark:bg-white/10 blend">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span class="text-black dark:text-white font-semibold">{p.title}</span>
+                <span class="text-sm uppercase opacity-60">{p.when}</span>
+              </div>
+              <div class="text-sm opacity-75">{p.stack}</div>
+              <p class="mt-2 text-sm">{p.text}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="animate mt-16">
+      <h2 class={sectionTitle}>Education</h2>
+      <ul class="mt-6 space-y-4">
+        {education.map((e) => (
+          <li class="p-4 rounded-lg border border-black/15 dark:border-white/20">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <span class="text-black dark:text-white font-semibold">{e.degree}</span>
+              <span class="text-sm opacity-60 tabular-nums">{e.years}</span>
+            </div>
+            <div class="text-sm">{e.school}</div>
+          </li>
+        ))}
+      </ul>
+      <h3 class="mt-6 text-sm uppercase opacity-60">Certificates</h3>
+      <ul class="mt-2 space-y-1 text-sm list-disc pl-5">
+        {certificates.map((c) => <li>{c}</li>)}
+      </ul>
+    </section>
+
+    <section class="animate mt-16">
+      <h2 class={sectionTitle}>Skills</h2>
+      <dl class="mt-6 space-y-5">
+        {skills.map((group) => (
+          <div>
+            <dt class="text-sm uppercase opacity-60">{group.label}</dt>
+            <dd class="mt-2 flex flex-wrap gap-2">
+              {group.items.map((item) => <span class={pill}>{item}</span>)}
+            </dd>
+          </div>
+        ))}
+        <div>
+          <dt class="text-sm uppercase opacity-60">Methods</dt>
+          <dd class="mt-2 flex flex-wrap gap-2">
+            {methods.map((m) => <span class={pill}>{m}</span>)}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm uppercase opacity-60">Languages</dt>
+          <dd class="mt-2 flex flex-wrap gap-2">
+            {languages.map((l) => <span class={pill}>{l}</span>)}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </BottomLayout>
+</PageLayout>

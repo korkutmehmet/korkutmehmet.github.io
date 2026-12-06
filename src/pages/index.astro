@@ -1,0 +1,249 @@
+---
+import { getCollection } from "astro:content"
+import PageLayout from "@layouts/PageLayout.astro"
+import ArrowCard from "@components/ArrowCard"
+import StackCard from "@components/StackCard.astro"
+import { SITE, SOCIALS } from "@consts"
+import TwinklingStars from "@components/TwinklingStars.astro"
+import MeteorShower from "@components/MeteorShower.astro"
+import activity from "../data/activities-summary.json"
+
+const posts = (await getCollection("blog"))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0,3)
+
+const projects = (await getCollection("projects"))
+  .filter(project => !project.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0,3)
+
+// Tools from the résumé (skills section), in its order; ones without an icon
+// in /stack.svg get a monogram.
+const stack = [
+  { text: "Python", href: "https://www.python.org" },
+  { text: "MongoDB", href: "https://www.mongodb.com" },
+  { text: "Power BI", href: "https://www.microsoft.com/power-platform/products/power-bi" },
+  { text: "SQL", href: "https://en.wikipedia.org/wiki/SQL" },
+  { text: "R", href: "https://www.r-project.org" },
+  { text: "Tableau", href: "https://www.tableau.com" },
+  { text: "Looker Studio", href: "https://lookerstudio.google.com" },
+  { text: "Excel", href: "https://www.microsoft.com/microsoft-365/excel" },
+  { text: "Google Analytics", href: "https://marketingplatform.google.com/about/analytics/" },
+  { text: "Git", href: "https://git-scm.com" },
+  { text: "VS Code", href: "https://code.visualstudio.com" },
+  { text: "Claude", href: "https://claude.ai" },
+]
+
+const nf = new Intl.NumberFormat("en-US")
+const { totals, range } = activity
+const training = [
+  { value: nf.format(totals.distanceKm), unit: "km", label: "covered" },
+  { value: nf.format(totals.movingHours), unit: "h", label: "moving" },
+  { value: nf.format(totals.activities), unit: "", label: "sessions" },
+]
+
+const linkClass =
+  "w-fit group underline decoration-[.5px] decoration-black/25 dark:decoration-white/50 hover:decoration-black dark:hover:decoration-white text-black dark:text-white underline-offset-2 blend"
+const linkText =
+  "text-black/75 dark:text-white/75 group-hover:text-black group-hover:dark:text-white blend"
+---
+
+<PageLayout title="Home" description={SITE.DESCRIPTION}>
+
+  <!-- Light Mode: Particles -->
+  <div class='absolute inset-0 block dark:hidden'>
+    <div id='particles1' class='fixed inset-0'></div>
+    <div id='particles2' class='fixed inset-0'></div>
+    <div id='particles3' class='fixed inset-0'></div>
+  </div>
+
+  <!-- Dark Theme: Stars -->
+  <div class='absolute inset-0 bg-black hidden dark:block'>
+    <div id='stars1' class='fixed inset-0'></div>
+    <div id='stars2' class='fixed inset-0'></div>
+    <div id='stars3' class='fixed inset-0'></div>
+  </div>
+
+  <!-- Dark Theme: Twinkling Stars / Meteors -->
+  <div id="galaxy" class="fixed inset-0">
+    <div class="hidden dark:block">
+      <TwinklingStars/>
+      <MeteorShower/>
+    </div>
+  </div>
+
+  <script is:inline src="/js/bg.js"></script>
+
+  <!-- HERO -->
+  <section class="relative h-screen w-full">
+    <div id="planetcont" class='animate absolute inset-0 top-1/4 overflow-hidden'>
+      <div id="crescent" class='absolute top-0 left-1/2 -translate-x-1/2 w-[250vw] min-h-[100vh] aspect-square rounded-full p-[1px] bg-gradient-to-b from-black/25 dark:from-white/75 from-0% to-transparent to-5%'>
+        <div id="planet" class='w-full h-full bg-white dark:bg-black rounded-full p-[1px] overflow-hidden flex justify-center'>
+          <div id="blur" class='w-full h-20 rounded-full bg-neutral-900/25 dark:bg-white/25 blur-3xl'></div>
+        </div>
+      </div>
+    </div>
+    <div class="animate absolute h-full w-full flex items-center justify-center">
+      <div class='relative w-full h-full flex items-center justify-center'>
+        <div class='p-5 text-center'>
+          <p class='animated text-lg md:text-xl lg:text-2xl font-semibold opacity-75'>
+            Hello, I am ...
+          </p>
+          <h1 class='animated text-2xl md:text-3xl lg:text-4xl font-bold uppercase text-black dark:text-white'>
+            Mehmet Korkut
+          </h1>
+          <p class='animated text-sm md:text-base lg:text-lg opacity-75'>
+            Data analyst in Nicosia. Signal, sound, and the spaces between.
+          </p>
+          <div id="ctaButtons" class='animated flex flex-wrap gap-4 justify-center mt-5'>
+            <a href='/blog' class='py-2 px-4 rounded truncate text-xs md:text-sm lg:text-base bg-black dark:bg-white text-white dark:text-black hover:opacity-75 blend'>
+              Read my blog
+            </a>
+            <a href='/resume' class='py-2 px-4 truncate rounded text-xs md:text-sm lg:text-base border border-black/25 dark:border-white/25 hover:bg-black/5 hover:dark:bg-white/15 blend'>
+              View my résumé
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="relative bg-white dark:bg-black">
+    <div class="mx-auto max-w-screen-sm p-5 space-y-24 pb-16">
+
+      <!-- About Section -->
+      <section class="animate">
+        <article>
+          <p>I am a <b><i>data analyst</i></b>.</p>
+          <p>I have 4+ years of experience across marketing, user behavior and survey data: wrangling, exploratory analysis, statistical testing, predictive modeling, dashboards and reporting in Python, R and MongoDB. I hold a Master's in Economics with a Data Science specialization from Tilburg University.</p>
+          <p class="text-sm uppercase tracking-wide opacity-60">Now</p>
+          <p>I'm a marketing and BI analyst at Redwalking, which mostly means digging through messy user and payment data to catch fraud and forecast what new users will be worth. Before that I spent two and a half years at SeeD, working on survey data for UNDP programs.</p>
+          <p class="text-sm uppercase tracking-wide opacity-60">This site</p>
+          <p>A personal space where I share my thoughts on all sorts of topics and show my small personal data projects.</p>
+        </article>
+      </section>
+
+      <!-- Blog Preview Section -->
+      <section class="animate">
+        <div class="space-y-4">
+          <div class="flex justify-between">
+            <p class="font-semibold text-black dark:text-white">
+              Recent posts
+            </p>
+            <a href="/blog" class={linkClass}>
+              <span class={linkText}>All posts</span>
+            </a>
+          </div>
+          <ul class="space-y-4">
+            {posts.map((post) => (
+              <li>
+                <ArrowCard entry={post} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- Training in numbers -->
+      <section class="animate">
+        <div class="space-y-4">
+          <div class="flex justify-between">
+            <p class="font-semibold text-black dark:text-white">
+              {range.startYear}–{range.endYear} in training
+            </p>
+            <a href="/multisport" class={linkClass}>
+              <span class={linkText}>Open the dashboard</span>
+            </a>
+          </div>
+          <a href="/multisport" class="group grid grid-cols-3 rounded-lg border border-black/15 dark:border-white/20 divide-x divide-black/10 dark:divide-white/15 hover:bg-black/5 hover:dark:bg-white/10 blend">
+            {training.map((t) => (
+              <div class="p-4">
+                <p class="text-xl sm:text-2xl font-semibold text-black dark:text-white tabular-nums">
+                  {t.value}<span class="ml-0.5 text-sm font-normal opacity-60">{t.unit}</span>
+                </p>
+                <p class="text-xs uppercase tracking-wide opacity-60 mt-1">{t.label}</p>
+              </div>
+            ))}
+          </a>
+          <p class="text-sm opacity-75">
+            Swim, bike and run from Strava, rendered in D3.
+          </p>
+        </div>
+      </section>
+
+      <!-- Tech Stack Section -->
+      <section class="animate">
+        <div class="space-y-4">
+          <p class="font-semibold text-black dark:text-white">
+            Tools I work with
+          </p>
+          <div class="flex flex-wrap items-center gap-2 mt-5">
+            {stack.map(item => (
+              <StackCard text={item.text} href={item.href} />
+            ))}
+          </div>
+          <div>
+            {/* Explicit {" "} spaces: HTML compression drops line breaks next to links. */}
+            This site is built with{" "}
+            <a href="https://astro.build" target="_blank" rel="noopener" class={linkClass}><span class={linkText}>Astro</span></a>{" "}
+            and{" "}
+            <a href="https://tailwindcss.com" target="_blank" rel="noopener" class={linkClass}><span class={linkText}>Tailwind</span></a>,
+            on the{" "}
+            <a href="https://github.com/markhorn-dev/astro-sphere" target="_blank" rel="noopener" class={linkClass}><span class={linkText}>Astro Sphere</span></a>{" "}
+            theme.
+          </div>
+        </div>
+      </section>
+
+      <!-- Project Preview Section -->
+      <section class="animate">
+        <div class="space-y-4">
+          <div class="flex justify-between">
+            <p class="font-semibold text-black dark:text-white">
+              Recent projects
+            </p>
+            <a href="/projects" class={linkClass}>
+              <span class={linkText}>All projects</span>
+            </a>
+          </div>
+          <ul class="space-y-4">
+            {projects.map((project) => (
+              <li>
+                <ArrowCard entry={project} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- Contact Section -->
+      <section class="animate">
+        <div>
+          <p class="font-semibold text-black dark:text-white">
+            Let's Connect
+          </p>
+          <p>
+            Reach out to me via email or on social media.
+          </p>
+          <div class="grid grid-cols-4 gap-y-2 mt-4 auto-cols-min">
+            {SOCIALS.map(social => (
+              <>
+                <div class="col-span-1 flex items-center gap-1">
+                  <span class="whitespace-nowrap truncate">
+                    {social.NAME}
+                  </span>
+                </div>
+                <div class="col-span-3 truncate">
+                  <a href={social.HREF} target="_blank" rel="noopener" class={linkClass}>
+                    <span class={linkText}>{social.TEXT}</span>
+                  </a>
+                </div>
+              </>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</PageLayout>

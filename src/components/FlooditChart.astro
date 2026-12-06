@@ -1,0 +1,185 @@
+---
+/*
+ * Charts for the Flood-It! project page, drawn as static SVG at build time
+ * from the project's own query results (src/data/floodit/*.csv, copied from
+ * github.com/korkutmehmet/floodit-sql-analytics/results). Monochrome:
+ * everything is currentColor, so they follow the light/dark theme.
+ */
+import dauCsv from "../data/floodit/10_dau_wau_mau.csv?raw"
+import retentionCsv from "../data/floodit/12_retention_cohorts.csv?raw"
+import funnelCsv from "../data/floodit/13_level_funnel.csv?raw"
+
+type Props = { chart: "dau" | "retention" | "funnel" }
+const { chart } = Astro.props
+
+function parse(text: string): Record<string, string>[] {
+  const [head, ...lines] = text.trim().split(/\r?\n/)
+  const keys = head.split(",")
+  return lines.map((line) => {
+    const cells = line.split(",")
+    return Object.fromEntries(keys.map((k, i) => [k, cells[i] ?? ""]))
+  })
+}
+
+const pct = (x: number, digits = 1) => `${(x * 100).toFixed(digits)}%`
+const W = 640
+const nf = new Intl.NumberFormat("en-US")
+
+// ── DAU ─────────────────────────────────────────────────────────────────────
+const dau = parse(dauCsv).map((r) => ({ date: r.activity_date, dau: +r.dau, avg: +r.dau_7d_avg }))
+const dauH = 240
+const pad = { l: 44, r: 12, t: 12, b: 28 }
+// DAU never drops below ~350, so the axis starts at 300 to use the full height.
+const dauMin = 300
+const dauMax = 1400
+const dx = (i: number) => pad.l + (i * (W - pad.l - pad.r)) / (dau.length - 1)
+const dy = (v: number) => pad.t + (1 - (v - dauMin) / (dauMax - dauMin)) * (dauH - pad.t - pad.b)
+const dauLine = dau.map((d, i) => `${dx(i).toFixed(1)},${dy(d.dau).toFixed(1)}`).join(" ")
+const avgLine = dau.map((d, i) => `${dx(i).toFixed(1)},${dy(d.avg).toFixed(1)}`).join(" ")
+const monthTicks = dau
+  .map((d, i) => ({ i, d: d.date }))
+  .filter(({ d }) => d.endsWith("-01"))
+  .map(({ i, d }) => ({
+    x: dx(i),
+    label: new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
+  }))
+
+// ── Retention (cohorts pooled; only users eligible for each day N) ──────────
+const cohorts = parse(retentionCsv)
+const series = [
+  { key: "ALL", label: "All users", dash: "", width: 2.5, opacity: 1 },
+  { key: "ANDROID", label: "Android", dash: "6 4", width: 1.75, opacity: 0.75 },
+  { key: "IOS", label: "iOS", dash: "1.5 4", width: 2, opacity: 0.75 },
+].map((s) => {
+  const rows = cohorts.filter((r) => s.key === "ALL" || r.platform === s.key)
+  const days = (["d1", "d7", "d14"] as const).map((d) => {
+    const kept = rows.reduce((a, r) => a + +r[`${d}_retained`], 0)
+    const elig = rows.reduce((a, r) => a + +r[`${d}_eligible`], 0)
+    return kept / elig
+  })
+  return { ...s, days, users: rows.reduce((a, r) => a + +r.cohort_users, 0) }
+})
+const retH = 220
+const retDays = [1, 7, 14]
+const rx = (day: number) => pad.l + 16 + ((day - 1) / 13) * (W - pad.l - pad.r - 32)
+const retMax = 0.25
+const ry = (v: number) => pad.t + (1 - v / retMax) * (retH - pad.t - pad.b)
+
+// ── Funnel ──────────────────────────────────────────────────────────────────
+const funnel = parse(funnelCsv)
+const byPlat = (p: string) => funnel.find((r) => r.platform === p)!
+const all = byPlat("")
+const steps = [
+  { label: "First open", key: "step1_first_open" },
+  { label: "First level start", key: "step2_level_start" },
+  { label: "First level complete", key: "step3_level_complete" },
+].map((s) => ({
+  ...s,
+  users: +all[s.key],
+  share: +all[s.key] / +all.step1_first_open,
+  android: +byPlat("ANDROID")[s.key] / +byPlat("ANDROID").step1_first_open,
+  ios: +byPlat("IOS")[s.key] / +byPlat("IOS").step1_first_open,
+}))
+---
+
+<figure class="not-prose my-8 text-black dark:text-white">
+  {chart === "dau" && (
+    <>
+      <svg viewBox={`0 0 ${W} ${dauH}`} class="w-full h-auto" role="img" aria-label={`Daily active users from ${dau[0].date} to ${dau[dau.length - 1].date}: mostly between 400 and 600, with spikes above 1,200 in late June.`}>
+        {[400, 800, 1200].map((v) => (
+          <>
+            <line x1={pad.l} x2={W - pad.r} y1={dy(v)} y2={dy(v)} stroke="currentColor" stroke-opacity="0.12" />
+            <text x={pad.l - 8} y={dy(v) + 4} text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.6">{nf.format(v)}</text>
+          </>
+        ))}
+        <polyline points={dauLine} fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1" />
+        <polyline points={avgLine} fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" />
+        {monthTicks.map((t) => (
+          <text x={t.x} y={dauH - 8} text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.6">{t.label}</text>
+        ))}
+      </svg>
+      <figcaption class="mt-2 text-sm opacity-70">
+        Daily active users, June–October 2018. Thin line: daily; bold line: 7-day average.
+      </figcaption>
+    </>
+  )}
+
+  {chart === "retention" && (
+    <>
+      <svg viewBox={`0 0 ${W} ${retH}`} class="w-full h-auto" role="img" aria-label={`Retention after install, all cohorts pooled: Day 1 ${pct(series[0].days[0])}, Day 7 ${pct(series[0].days[1])}, Day 14 ${pct(series[0].days[2])}.`}>
+        {[0.05, 0.1, 0.15, 0.2].map((v) => (
+          <>
+            <line x1={pad.l} x2={W - pad.r} y1={ry(v)} y2={ry(v)} stroke="currentColor" stroke-opacity="0.12" />
+            <text x={pad.l - 8} y={ry(v) + 4} text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.6">{pct(v, 0)}</text>
+          </>
+        ))}
+        {series.map((s) => (
+          <>
+            <polyline points={retDays.map((d, i) => `${rx(d)},${ry(s.days[i])}`).join(" ")} fill="none" stroke="currentColor" stroke-opacity={s.opacity} stroke-width={s.width} stroke-dasharray={s.dash} stroke-linecap="round" />
+            {retDays.map((d, i) => (
+              <circle cx={rx(d)} cy={ry(s.days[i])} r="3" fill="currentColor" fill-opacity={s.opacity} />
+            ))}
+          </>
+        ))}
+        {retDays.map((d) => (
+          <text x={rx(d)} y={retH - 8} text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.6">Day {d}</text>
+        ))}
+      </svg>
+      <table class="mt-3 w-full text-sm tabular-nums">
+        <thead>
+          <tr class="border-b border-black/15 dark:border-white/20 text-left">
+            <th class="py-1.5 font-semibold">Cohorts pooled</th>
+            <th class="py-1.5 font-semibold text-right">New users</th>
+            <th class="py-1.5 font-semibold text-right">Day 1</th>
+            <th class="py-1.5 font-semibold text-right">Day 7</th>
+            <th class="py-1.5 font-semibold text-right">Day 14</th>
+          </tr>
+        </thead>
+        <tbody>
+          {series.map((s) => (
+            <tr class="border-b border-black/10 dark:border-white/10 last:border-0">
+              <td class="py-1.5">
+                <svg width="28" height="8" class="inline-block mr-2 align-middle" aria-hidden="true">
+                  <line x1="1" x2="27" y1="4" y2="4" stroke="currentColor" stroke-opacity={s.opacity} stroke-width={s.width} stroke-dasharray={s.dash} stroke-linecap="round" />
+                </svg>
+                {s.label}
+              </td>
+              <td class="py-1.5 text-right">{nf.format(s.users)}</td>
+              {s.days.map((v) => <td class="py-1.5 text-right">{pct(v)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <figcaption class="mt-2 text-sm opacity-70">
+        Share of new users active exactly N days after install. Each Day N counts only users who
+        installed at least N days before the end of the data.
+      </figcaption>
+    </>
+  )}
+
+  {chart === "funnel" && (
+    <>
+      <div class="space-y-4" role="img" aria-label={`Level funnel for ${nf.format(steps[0].users)} new users: ${pct(steps[1].share, 0)} started a level and ${pct(steps[2].share, 0)} completed one.`}>
+        {steps.map((s) => (
+          <div>
+            <div class="flex items-baseline justify-between gap-3 text-sm">
+              <span class="font-semibold">{s.label}</span>
+              <span class="tabular-nums">
+                {nf.format(s.users)} <span class="opacity-60">· {pct(s.share, 0)}</span>
+              </span>
+            </div>
+            <div class="mt-1.5 h-3 w-full rounded-sm bg-black/10 dark:bg-white/15">
+              <div class="h-full rounded-sm bg-black dark:bg-white" style={`width:${(s.share * 100).toFixed(1)}%`} />
+            </div>
+            <div class="mt-1 text-xs opacity-60 tabular-nums">
+              Android {pct(s.android, 0)} · iOS {pct(s.ios, 0)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption class="mt-3 text-sm opacity-70">
+        New users reaching each step, in order (each step at or after the previous one).
+      </figcaption>
+    </>
+  )}
+</figure>

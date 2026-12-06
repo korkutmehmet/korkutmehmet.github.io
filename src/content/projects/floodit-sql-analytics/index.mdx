@@ -1,0 +1,83 @@
+---
+title: "Flood-It! Game Analytics"
+summary: "Product analytics in BigQuery SQL on a public 5.7M-event mobile game dataset: data quality, engagement, install-cohort retention, a level funnel and an iOS vs Android comparison."
+date: "2026-12-06"
+draft: false
+tags:
+  - BigQuery
+  - SQL
+  - Python
+  - dbt
+repoUrl: "https://github.com/korkutmehmet/floodit-sql-analytics"
+---
+
+import FlooditChart from "@components/FlooditChart.astro"
+
+Product analytics on the public **Flood-It!** puzzle game dataset: a Google Analytics 4 / Firebase
+event export covering **5.7 million events from 15,175 users over 114 days** (June to October
+2018), queried in BigQuery. Every number on this page comes straight from the project's queries.
+
+## Questions
+
+1. How big is the dataset, and can the totals be trusted?
+2. Which events exist, and how clean are the descriptive fields?
+3. How many users are active daily, weekly and monthly, and how sticky is the game?
+4. How many new users come back on Day 1, 7 and 14?
+5. Where do new users drop off between install, first level start and first level completion?
+6. Do iOS and Android users retain and convert differently?
+
+## Engagement
+
+On days with a full 28-day window, the game averaged **478 daily**, **1,869 weekly** and
+**5,128 monthly** active users, a DAU/MAU stickiness of about **9.6%**. Users averaged **5.9
+sessions** each (median 2), rebuilt from timestamps with a 30-minute inactivity rule.
+
+<FlooditChart chart="dau" />
+
+## Retention
+
+Of 4,319 new users, **21.5%** came back the day after installing, **5.6%** on Day 7 and **3.7%** on
+Day 14. Android kept more users on Day 1 (22.7% vs 19.1% on iOS); by Day 14 the platforms are
+within a percentage point of each other.
+
+<FlooditChart chart="retention" />
+
+## Level funnel
+
+**85%** of new users started a level and **60%** completed one. The largest drop is between
+starting and completing the first level (28% of starters don't finish). iOS users were more likely
+to start a level (87% vs 83%), but less likely to finish once started (68% vs 73%).
+
+<FlooditChart chart="funnel" />
+
+## How it's built
+
+- **Cost control:** only the needed columns are selected, every query is dry-run first, and the
+  Python runner aborts if any query would scan more than a set limit.
+- **Validation:** row counts are cross-checked against BigQuery's table metadata (`__TABLES__`).
+- **Nested data:** `event_params`, an array of structs, is flattened with `UNNEST`.
+- **WAU / MAU:** distinct users over trailing 7- and 28-day windows via a date join, since
+  BigQuery doesn't support `COUNT(DISTINCT)` over a window frame.
+- **Sessions:** rebuilt with `LAG` and a 30-minute rule, then checked against the SDK's
+  `session_start` events.
+- **Retention:** Day N counts only users who installed at least N days before the end of the data,
+  so late cohorts don't drag the numbers down.
+- **Funnel:** ordered per user (each step at or after the previous one), first occurrence via `MIN`.
+- **iOS vs Android:** two-proportion z-tests with 95% confidence intervals and a Bonferroni
+  correction, noting that a platform comparison is observational, not an experiment.
+
+## A note on the data
+
+Google publishes this dataset obfuscated to resemble a real GA4 implementation, so the findings
+here are about ratios (retention, conversion, stickiness) rather than absolute volumes. Users who
+installed before the data starts have no install event and are left out of the cohorts and the
+funnel.
+
+## What's next
+
+- dbt models (`stg_events` → `int_user_days` → retention and funnel facts) with tests and
+  documented metrics
+- Anomaly detection on daily event volume
+- An LLM-written KPI summary with a guardrail that checks every number against the source table
+
+**Stack:** BigQuery (Standard SQL), Python (pandas, SciPy, matplotlib), dbt Core.

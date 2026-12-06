@@ -1,0 +1,45 @@
+{
+  "name": "mehmet-korkut-site",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "dev:network": "astro dev --host",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "preview:network": "astro dev --host",
+    "astro": "astro",
+    "build:data": "node scripts/build-activities.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/solid-js": "^7.1.6",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "clsx": "^2.1.1",
+    "d3": "^7.9.2",
+    "fuse.js": "^7.5.0",
+    "sharp": "^0.35.5",
+    "solid-js": "^1.9.20",
+    "tailwind-merge": "^3.7.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3"
+  },
+  "description": "Personal site of Mehmet Korkut, built on the Astro Sphere theme.",
+  "author": {
+    "name": "Mehmet Korkut",
+    "url": "https://github.com/MehmetKorkut"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
