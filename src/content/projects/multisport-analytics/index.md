@@ -1,7 +1,7 @@
 ---
 title: "Memo's Multisport Analytics"
 summary: "An interactive D3 dashboard of a decade of my triathlon training: 1,399 swim, bike and run sessions across 22,263 km."
-date: "2025-01-15"
+date: "2026-06-15"
 draft: false
 tags:
   - D3.js
