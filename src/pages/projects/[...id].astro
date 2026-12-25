@@ -1,0 +1,39 @@
+---
+import { type CollectionEntry, render } from "astro:content"
+
+import EntryPage from "@layouts/pages/EntryPage.astro"
+import { getProjects } from "@utils/getContent"
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }))
+}
+
+interface Props {
+  project: CollectionEntry<"projects">
+}
+
+const { project } = Astro.props
+const { Content } = await render(project)
+const { title, description, date, tags, demoUrl, demoLabel, repoUrl } =
+  project.data
+
+const links = [
+  ...(demoUrl ? [{ label: demoLabel ?? "Live demo", href: demoUrl }] : []),
+  ...(repoUrl ? [{ label: "Code on GitHub", href: repoUrl }] : []),
+]
+---
+
+<EntryPage
+  title={title}
+  description={description}
+  date={date}
+  tags={tags}
+  links={links}
+  backLabel="Back to Projects"
+  backHref="/projects"
+>
+  <Content />
+</EntryPage>

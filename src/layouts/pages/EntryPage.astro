@@ -1,0 +1,80 @@
+---
+// Page layout for a blog post or a project (Sidey's writing page, generalised).
+import BaseLayout from "@layouts/BaseLayout.astro"
+import Prose from "@components/common/Prose.astro"
+import PostTags from "@components/common/PostTags.astro"
+import Back from "@components/common/Back.astro"
+import { formatDate } from "@utils/formatDate"
+
+interface Link {
+  label: string
+  href: string
+}
+
+interface Props {
+  title: string
+  description?: string
+  date: Date
+  tags: string[]
+  readingTime?: string
+  /** Project links (demo, repository), shown under the date. */
+  links?: Link[]
+  backLabel: string
+  backHref: string
+}
+
+const {
+  title,
+  description,
+  date,
+  tags,
+  readingTime,
+  links = [],
+  backLabel,
+  backHref,
+} = Astro.props
+
+const formattedDate = formatDate(date, "long")
+const isExternal = (href: string) => /^https?:/.test(href)
+---
+
+<BaseLayout title={title} description={description ?? title}>
+  <Prose>
+    <h1>{title}</h1>
+
+    <div class="-mt-4 mb-8 space-x-2 text-sm text-muted-foreground">
+      <time datetime={date.toISOString()}>{formattedDate}</time>
+      {
+        readingTime && (
+          <>
+            <span>&middot;</span>
+            <span>{readingTime}</span>
+          </>
+        )
+      }
+    </div>
+
+    {
+      links.length > 0 && (
+        <p class="-mt-4 flex flex-wrap gap-x-5">
+          {links.map((l) => (
+            <a
+              href={l.href}
+              {...(isExternal(l.href)
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
+              {l.label} {isExternal(l.href) ? "↗" : "→"}
+            </a>
+          ))}
+        </p>
+      )
+    }
+
+    <slot />
+
+    <PostTags tags={tags} />
+
+    <Back label={backLabel} href={backHref} class="mt-8" />
+  </Prose>
+</BaseLayout>

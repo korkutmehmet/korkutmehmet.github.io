@@ -1,0 +1,164 @@
+---
+// Résumé, kept short: one line per role (mirrors the latest CV).
+import BaseLayout from "@layouts/BaseLayout.astro"
+import Prose from "@components/common/Prose.astro"
+import { config } from "@parseConfig"
+
+const summary =
+  "Data analyst with 4+ years across marketing, user behavior and survey data: wrangling, exploratory analysis, statistical testing, predictive modeling, dashboards and reporting in Python, R and MongoDB. At Redwalking (Nexxie Group), ran BI alone for a year and built pipelines, fraud and quality rules and LTV forecasts, presenting results and methodology to C-level managers."
+
+const roles = [
+  {
+    role: "Marketing Data Analyst | BI Analyst",
+    org: "Redwalking (Nexxie Group), Nicosia",
+    dates: "Sep 2025 – Present",
+    line: "Turning raw MongoDB data into quality scores, fraud checks, LTV forecasts and the monthly reports the affiliate team works from.",
+  },
+  {
+    role: "Data Analyst",
+    org: "SeeD, Nicosia, Cyprus",
+    dates: "Apr 2023 – Sep 2025",
+    line: "Survey analysis for UNDP programs in several countries, help designing a randomized trial, and Power BI dashboards.",
+  },
+  {
+    role: "Data Analyst and Consultant",
+    org: "Cyprus Dialogue Forum, Nicosia, Cyprus",
+    dates: "Jun 2022 – Apr 2023",
+    line: "Google Analytics dashboards for the Penna website, and Cyprus labor market data turned into factsheets.",
+  },
+]
+
+const projects = [
+  {
+    title: "SQL practice: game analytics",
+    href: "/projects/floodit-sql-analytics",
+    meta: "BigQuery, SQL · Ongoing",
+    line: "A BigQuery practice project on Google's public Flood-It! game data: active users, retention and a level funnel.",
+  },
+  {
+    title: "Spotify to YouTube Music migrator",
+    href: "/projects/spotify-to-metrolist",
+    meta: "Python, Spotify and YouTube Music APIs · Aug 2026",
+    line: "A tool that moved my playlists from Spotify to YouTube Music, matching 4,370 of 4,387 tracks.",
+  },
+]
+
+const education = [
+  {
+    degree: "MSc in Economics, Data Science specialization",
+    school: "Tilburg University, Netherlands",
+    years: "2019 – 2021",
+  },
+  {
+    degree: "BSc in Economics",
+    school: "Middle East Technical University Northern Cyprus Campus, Cyprus",
+    years: "2014 – 2019",
+  },
+]
+
+const certificates = [
+  "Data Science Professional Certificate (IBM)",
+  "SQL with Applications (Coursera)",
+  "Power BI Data Analyst training (EdiTC)",
+  "Data Visualization Masterclass (AddTwo)",
+]
+
+const skills = [
+  {
+    label: "Languages & data",
+    items: "Python, R, SQL (early intermediate), MongoDB (aggregation pipelines)",
+  },
+  {
+    label: "BI & reporting",
+    items: "Power BI (DAX, data modeling), Tableau, Looker Studio, Excel, Google Analytics",
+  },
+  { label: "Tooling", items: "Git (basic), VS Code, LLM tooling: Claude" },
+  {
+    label: "Methods",
+    items:
+      "Hypothesis testing (t tests, ANOVA), regression, factor analysis, SEM, randomized trials, difference in differences, ROC analysis, cohort and retention analysis, LTV forecasting, scenario analysis",
+  },
+  {
+    label: "Languages",
+    items: "Turkish (native), English (full working proficiency)",
+  },
+]
+---
+
+<BaseLayout
+  title="Résumé"
+  description="Data analyst with 4+ years across marketing, user behavior and survey data."
+>
+  <Prose>
+    <h1>Résumé</h1>
+    <p>{summary}</p>
+    <p class="text-sm">
+      {
+        config.socials.map((s, i) => (
+          <>
+            {i > 0 && " · "}
+            <a
+              href={s.href}
+              {...(s.href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
+              {s.text}
+            </a>
+          </>
+        ))
+      }
+      {" · Nicosia, Cyprus"}
+    </p>
+
+    <h2>Experience</h2>
+    {
+      roles.map((r) => (
+        <>
+          <h3>{r.role}</h3>
+          <p class="-mt-4 text-sm text-muted-foreground">
+            {r.org} · {r.dates}
+          </p>
+          <p>{r.line}</p>
+        </>
+      ))
+    }
+
+    <h2>Projects</h2>
+    {
+      projects.map((p) => (
+        <>
+          <h3>
+            <a href={p.href}>{p.title}</a>
+          </h3>
+          <p class="-mt-4 text-sm text-muted-foreground">{p.meta}</p>
+          <p>{p.line}</p>
+        </>
+      ))
+    }
+
+    <h2>Education</h2>
+    {
+      education.map((e) => (
+        <>
+          <h3>{e.degree}</h3>
+          <p class="-mt-4 text-sm text-muted-foreground">
+            {e.school} · {e.years}
+          </p>
+        </>
+      ))
+    }
+    <p><strong>Certificates:</strong> {certificates.join(", ")}.</p>
+
+    <h2>Skills</h2>
+    <ul>
+      {
+        skills.map((s) => (
+          <li>
+            <strong>{s.label}:</strong> {s.items}
+          </li>
+        ))
+      }
+    </ul>
+  </Prose>
+</BaseLayout>

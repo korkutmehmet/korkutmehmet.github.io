@@ -1,0 +1,51 @@
+---
+import { Icon } from "astro-icon/components"
+import { config } from "@parseConfig"
+
+const navMenu = config.navigation
+
+const currentPath = Astro.url.pathname
+const isActive = (href: string) =>
+  href === "/" ? currentPath === "/" : currentPath.startsWith(href)
+---
+
+<aside class="">
+  <nav
+    class="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-border/50 py-4 md:mt-16 md:h-fit md:flex-col md:items-end md:border-r md:border-b-0 md:py-0 md:pr-8"
+  >
+    {
+      navMenu.map((nav) => (
+        <a
+          href={nav.href}
+          class:list={[
+            "py-0.5 text-muted-foreground transition-colors duration-200 ease-out hover:text-foreground",
+            isActive(nav.href) &&
+              "font-medium text-foreground! underline decoration-muted-foreground/50 underline-offset-2 hover:decoration-muted-foreground",
+          ]}
+        >
+          {nav.label}
+        </a>
+      ))
+    }
+
+    <button
+      id="theme-toggle"
+      type="button"
+      aria-label="Switch between light and dark theme"
+      title="Switch theme"
+      class="ml-auto inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-200 ease-out hover:bg-card hover:text-foreground md:mt-3 md:-mr-1.5 md:ml-0"
+    >
+      <Icon name="ph:moon" size={18} class="dark:hidden" />
+      <Icon name="ph:sun" size={18} class="hidden dark:block" />
+    </button>
+  </nav>
+</aside>
+
+<script>
+  document.getElementById("theme-toggle")?.addEventListener("click", () => {
+    const dark = document.documentElement.classList.toggle("dark")
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light")
+    } catch {}
+  })
+</script>
